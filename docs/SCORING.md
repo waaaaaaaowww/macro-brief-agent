@@ -53,3 +53,26 @@ res = score_predictions([{ "asset": "AU0", "low": 790, "high": 819, "actual": 76
                            "actual_low": 757.8, "actual_high": 803.74,
                            "baseline_low": 790.33, "baseline_high": 818.31 }])
 ```
+
+## Event probability calibration
+
+Record a binary event forecast before the outcome is known, then record whether it
+occurred (`1`) or did not (`0`):
+
+```bash
+python3 scripts/ledger.py event --date 2026-12-22 --event "FOMC hike" --p 0.45
+python3 scripts/ledger.py event-outcome --date 2026-12-22 --event "FOMC hike" --outcome 1
+python3 scripts/ledger.py calibration
+```
+
+These are illustrative inputs, not a historical forecast. Use the original forecast
+date and event name for both commands. A forecast cannot be overwritten for the same
+key; a corrected outcome can be recorded again. The `events` table is created
+automatically alongside existing ledger tables.
+
+Brier score is the mean squared error `(probability - outcome)²` over resolved events
+only. Lower is better (0 is perfect, 1 is worst). The five reliability bins show the
+sample count, mean predicted probability and observed event frequency. Each bin
+includes its lower edge but excludes its upper edge, except the last includes 1.
+Unresolved events do not count; empty bins (and an empty ledger's Brier score) show
+`N/A`. Small samples are not reliable evidence of calibration.
