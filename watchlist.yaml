@@ -1,0 +1,50 @@
+# Edit to taste. Predictions are derived from ATR, not recommendations.
+futures:
+  long:
+    - { name: 尿素, symbol: UR, note: "trend + volume leader (energy chain)" }
+    - { name: 纯碱, symbol: SA, note: "open interest surge" }
+    - { name: 玻璃, symbol: FG, note: "linkage with soda ash" }
+    - { name: PVC, symbol: V, note: "energy-chain resonance" }
+    - { name: 丁二烯橡胶, symbol: BR, note: "high beta" }
+  short:
+    - { name: 鸡蛋, symbol: JD, note: "oversupply" }
+    - { name: 苹果, symbol: AP, note: "momentum down, bounce risk" }
+    - { name: 生猪, symbol: LH, note: "long decline" }
+    - { name: 镍, symbol: NI, note: "supply" }
+    - { name: 菜油, symbol: OI, note: "weak" }
+  macro_new:
+    - { name: 铜, symbol: CU }
+    - { name: 原油, symbol: SC }
+    - { name: 锡, symbol: SN }
+    - { name: 碳酸锂, symbol: LC }
+    - { name: 多晶硅, symbol: PS }
+    - { name: 瓦楞原纸, symbol: CM, note: "listed 2026-12-18" }
+
+ai_equities:
+  a_share:
+    - { name: 寒武纪, code: sh688256, note: "domestic compute bellwether" }
+    - { name: 海光信息, code: sh688041, note: "CPU/DCU" }
+    - { name: 中际旭创, code: sz300308, note: "optical modules / CPO" }
+    - { name: 新易盛, code: sz300502, note: "optical modules" }
+    - { name: 科大讯飞, code: sz002230, note: "LLM + education" }
+    - { name: 金山办公, code: sh688111, note: "office AI" }
+    - { name: 工业富联, code: sh601138, note: "AI servers" }
+    - { name: 浪潮信息, code: sz000977, note: "servers" }
+    - { name: 中芯国际, code: sh688981, note: "foundry" }
+    - { name: 华虹宏力, code: sh688347, note: "foundry" }
+    - { name: 中科曙光, code: sh603019, note: "computing" }
+    - { name: 三六零, code: sh601360, note: "AI security" }
+    - { name: 拓维信息, code: sz002261, note: "Huawei compute chain" }
+    - { name: 常山北明, code: sz000158, note: "Huawei compute chain" }
+    - { name: 润泽科技, code: sz300442, note: "IDC" }
+  hk:
+    - { name: 智谱, code: hk02513, note: "LLM; lockup 2027-01-08" }
+    - { name: 阿里巴巴, code: hk09988, note: "cloud + Qwen" }
+    - { name: 腾讯控股, code: hk00700, note: "Hunyuan + compute" }
+    - { name: 百度集团, code: hk09888, note: "ERNIE" }
+    - { name: 商汤, code: hk00020, note: "AI application" }
+    - { name: 中芯国际, code: hk00981 }
+    - { name: 华虹半导体, code: hk01347 }
+    - { name: 小米集团, code: hk01810, note: "AIoT" }
+    - { name: 联想集团, code: hk00992 }
+    - { name: 第四范式, code: hk06682, note: "decision AI" }

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.duckdb
+*.duckdb.wal
+scripts/overlap.json
+scripts/safehaven.json
+scripts/tips.json
+scripts/rates.json
+scripts/capital_flow.json
+scripts/futures_trend_scan.json
+data/raw/
+out/
+.DS_Store
+.env

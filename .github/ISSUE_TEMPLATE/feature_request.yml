@@ -1,0 +1,13 @@
+name: Feature / data source request
+description: New signal, data source with fallback, scoring idea, or agent integration.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What should it do? }
+  - type: textarea
+    id: why
+    attributes: { label: Why does it improve calibration (not just features)? }
+  - type: textarea
+    id: data
+    attributes: { label: Data source, licence, reliability, fallback }

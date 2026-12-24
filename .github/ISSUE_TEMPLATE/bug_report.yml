@@ -1,0 +1,16 @@
+name: Bug report
+description: Something broke in a script, the ledger, or the scoring.
+labels: [bug]
+body:
+  - type: input
+    id: python
+    attributes: { label: Python version }
+  - type: textarea
+    id: cmd
+    attributes: { label: Command run, render: shell }
+  - type: textarea
+    id: out
+    attributes: { label: Output / traceback }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
