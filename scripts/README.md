@@ -11,6 +11,7 @@ print one-line summaries designed for an LLM context window.
 | `fetch_safehaven.py` | safe-haven bond flow (TLT/SPY, rule AE) | — |
 | `fetch_equity_bond_overlap.py` | CSI300 total return vs bond-fund index (rule AD) | — |
 | `fetch_tips.py` | 10Y TIPS real rate (TE primary, FRED fallback) | — |
+| `fetch_us_treasury.py` | US 2/5/10/30Y yields (Treasury.gov primary, FRED fallback) | — |
 | `fetch_rates.py` | US 2/5/10/30Y (akshare) | — |
 | `fetch_capital_flow.py` | southbound flow (HK) | — |
 | `ledger.py` | DuckDB forecast ledger: init/pred/actual/score/report | `BRIEF_LEDGER_DB` |
