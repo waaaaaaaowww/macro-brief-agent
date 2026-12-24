@@ -18,6 +18,7 @@ baseline       : prev_close +/- mult * ATR  (default mult=0.75)
 from __future__ import annotations
 
 from dataclasses import dataclass
+from statistics import mean
 from typing import Iterable, Mapping, Optional
 
 
@@ -30,6 +31,35 @@ def winkler_interval_score(low: float, high: float, actual: float, alpha: float 
     elif actual > high:
         score += (2.0 / alpha) * (actual - high)
     return round(score, 2)
+
+
+def brier_score(prob: float, outcome: int) -> float:
+    """Squared error of a binary event forecast (lower is better)."""
+    if not 0 <= prob <= 1:
+        raise ValueError("probability must be between 0 and 1")
+    if outcome not in (0, 1):
+        raise ValueError("outcome must be 0 or 1")
+    return (prob - outcome) ** 2
+
+
+def event_calibration(events: Iterable[tuple[float, int]]) -> dict:
+    """Summarise resolved events: n, mean Brier, and five reliability bins.
+
+    Each bin is (lower, upper, n, mean probability, observed frequency).
+    Bins are left-inclusive, right-exclusive, except the last includes 1.
+    Empty scores and frequencies are None.
+    """
+    rows = list(events)
+    scores = [brier_score(prob, outcome) for prob, outcome in rows]
+    edges = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+    bins = []
+    for lower, upper in zip(edges, edges[1:]):
+        members = [(p, y) for p, y in rows
+                   if lower <= p < upper or (upper == 1.0 and p == 1.0)]
+        bins.append((lower, upper, len(members),
+                     mean(p for p, _ in members) if members else None,
+                     mean(y for _, y in members) if members else None))
+    return {"n": len(rows), "brier": mean(scores) if scores else None, "bins": bins}
 
 
 def coverage_hit(low: float, high: float, actual: float) -> bool:

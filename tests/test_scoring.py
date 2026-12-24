@@ -2,6 +2,8 @@ import unittest
 
 from briefscore.scoring import (
     baseline_interval,
+    brier_score,
+    event_calibration,
     coverage_hit,
     effective_hit,
     score_predictions,
@@ -10,6 +12,43 @@ from briefscore.scoring import (
 
 
 class ScoringTests(unittest.TestCase):
+    def test_brier_score(self):
+        self.assertAlmostEqual(brier_score(0.9, 1), 0.01)
+        self.assertAlmostEqual(brier_score(0.1, 0), 0.01)
+        self.assertEqual(brier_score(0, 0), 0)
+        self.assertEqual(brier_score(1, 0), 1)
+
+    def test_brier_invalid_inputs(self):
+        for prob in (-0.1, 1.1, float("nan"), float("inf")):
+            with self.subTest(prob=prob), self.assertRaises(ValueError):
+                brier_score(prob, 1)
+        for outcome in (-1, 0.5, 2):
+            with self.subTest(outcome=outcome), self.assertRaises(ValueError):
+                brier_score(0.5, outcome)
+
+    def test_event_calibration(self):
+        result = event_calibration([(0.9, 1), (0.1, 0)])
+        self.assertEqual(result["n"], 2)
+        self.assertAlmostEqual(result["brier"], 0.01)
+        self.assertEqual(result["bins"][0], (0.0, 0.2, 1, 0.1, 0.0))
+        self.assertEqual(result["bins"][4], (0.8, 1.0, 1, 0.9, 1.0))
+        self.assertEqual(result["bins"][1], (0.2, 0.4, 0, None, None))
+
+    def test_event_calibration_boundaries(self):
+        result = event_calibration([(0, 0), (0.2, 1), (0.4, 0),
+                                    (0.6, 1), (0.8, 0), (1, 1)])
+        self.assertEqual(result["n"], 6)
+        self.assertAlmostEqual(result["brier"], 1.6 / 6)
+        self.assertEqual([b[2] for b in result["bins"]], [1, 1, 1, 1, 2])
+        self.assertEqual(result["bins"][-1], (0.8, 1.0, 2, 0.9, 0.5))
+
+    def test_event_calibration_empty(self):
+        result = event_calibration([])
+        self.assertEqual(result["n"], 0)
+        self.assertIsNone(result["brier"])
+        self.assertEqual(len(result["bins"]), 5)
+        self.assertTrue(all(b[2:] == (0, None, None) for b in result["bins"]))
+
     def test_winkler_inside(self):
         self.assertEqual(winkler_interval_score(100, 120, 110), 20.0)
 

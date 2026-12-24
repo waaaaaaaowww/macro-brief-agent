@@ -4,6 +4,8 @@ from .scoring import (
     coverage_hit,
     effective_hit,
     baseline_interval,
+    brier_score,
+    event_calibration,
     score_predictions,
 )
 
@@ -12,5 +14,7 @@ __all__ = [
     "coverage_hit",
     "effective_hit",
     "baseline_interval",
+    "brier_score",
+    "event_calibration",
     "score_predictions",
 ]

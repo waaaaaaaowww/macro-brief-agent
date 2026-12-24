@@ -10,6 +10,7 @@
     band: main（主区间，判命中）/ risk（风险区间，仅风控）
   actuals(make_date, asset, open, high, low, close)
   runs(run_date, on_time, note)
+  events(make_date, event, probability, outcome, brier)
 
 用法
   python3 ledger.py init
@@ -17,6 +18,9 @@
   python3 ledger.py actual --date 2026-11-18 --asset AU0 --open 834 --high 840 --low 826 --close 835
   python3 ledger.py score --date 2026-11-18
   python3 ledger.py report --days 10
+  python3 ledger.py event --date 2026-11-18 --event "FOMC hike" --p 0.45
+  python3 ledger.py event-outcome --date 2026-11-18 --event "FOMC hike" --outcome 1
+  python3 ledger.py calibration
 输出均为紧凑单行/表格，避免把大段 JSON 灌进上下文。
 """
 
@@ -24,10 +28,15 @@ import argparse
 import datetime
 import json
 import os
+import sys
 
 import duckdb
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+# Support running this file directly, including from outside the repository.
+sys.path.insert(0, os.path.dirname(BASE))
+from briefscore.scoring import brier_score, event_calibration
+
 DB = os.environ.get("BRIEF_LEDGER_DB", os.path.join(BASE, "ledger.duckdb"))
 
 SCHEMA = """
@@ -43,6 +52,12 @@ CREATE TABLE IF NOT EXISTS actuals (
 );
 CREATE TABLE IF NOT EXISTS runs (
   run_date DATE PRIMARY KEY, on_time BOOLEAN, note VARCHAR
+);
+CREATE TABLE IF NOT EXISTS events (
+  make_date DATE, event VARCHAR,
+  probability DOUBLE NOT NULL CHECK (probability BETWEEN 0 AND 1),
+  outcome INTEGER CHECK (outcome IN (0, 1)), brier DOUBLE,
+  PRIMARY KEY (make_date, event)
 );
 """
 
@@ -141,6 +156,41 @@ def cmd_report(a):
             print(f"{asset:<6} {n:>3} {hits:>3}/{n:<3} {effs:>3}/{n:<3} {aw:>6} {ais:>8}")
 
 
+def cmd_event(a):
+    with conn() as c:
+        if c.execute("SELECT 1 FROM events WHERE make_date=? AND event=?",
+                     [a.date, a.event]).fetchone():
+            raise SystemExit("Event forecast already recorded for this date")
+        c.execute("INSERT INTO events(make_date,event,probability) VALUES (?,?,?)",
+                  [a.date, a.event, a.p])
+    print(f"OK event {a.date} {a.event} p={a.p:g}")
+
+
+def cmd_event_outcome(a):
+    with conn() as c:
+        row = c.execute("SELECT probability FROM events WHERE make_date=? AND event=?",
+                        [a.date, a.event]).fetchone()
+        if row is None:
+            raise SystemExit("No event forecast recorded for this date")
+        score = brier_score(row[0], a.outcome)
+        c.execute("UPDATE events SET outcome=?, brier=? WHERE make_date=? AND event=?",
+                  [a.outcome, score, a.date, a.event])
+    print(f"OK event-outcome {a.date} {a.event} Brier={score:.4f}")
+
+
+def cmd_calibration(_):
+    with conn() as c:
+        rows = c.execute("SELECT probability, outcome FROM events WHERE outcome IS NOT NULL").fetchall()
+    summary = event_calibration(rows)
+
+    def fmt(value):
+        return "N/A" if value is None else f"{value:.4f}"
+
+    print(f"n={summary['n']} Brier={fmt(summary['brier'])}")
+    for lower, upper, n, predicted, actual in summary["bins"]:
+        print(f"{lower:.1f}-{upper:.1f} n={n} predicted={fmt(predicted)} actual={fmt(actual)}")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -160,7 +210,19 @@ def main():
         s.set_defaults(func=fn)
     s = sub.add_parser("score"); s.add_argument("--date", required=True); s.set_defaults(func=cmd_score)
     s = sub.add_parser("report"); s.add_argument("--days", type=int, default=10); s.set_defaults(func=cmd_report)
+    for name, fn in (("event", cmd_event), ("event-outcome", cmd_event_outcome)):
+        s = sub.add_parser(name)
+        s.add_argument("--date", type=datetime.date.fromisoformat, required=True)
+        s.add_argument("--event", required=True)
+        if name == "event":
+            s.add_argument("--p", type=float, required=True)
+        else:
+            s.add_argument("--outcome", type=int, choices=(0, 1), required=True)
+        s.set_defaults(func=fn)
+    sub.add_parser("calibration").set_defaults(func=cmd_calibration)
     a = p.parse_args()
+    if a.cmd == "event" and not 0 <= a.p <= 1:
+        p.error("--p must be between 0 and 1")
     with conn() as c:
         c.execute(SCHEMA)
     a.func(a)
