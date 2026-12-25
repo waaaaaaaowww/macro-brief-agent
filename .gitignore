@@ -7,6 +7,7 @@ venv/
 scripts/overlap.json
 scripts/safehaven.json
 scripts/tips.json
+scripts/us_treasury.json
 scripts/rates.json
 scripts/capital_flow.json
 scripts/futures_trend_scan.json
