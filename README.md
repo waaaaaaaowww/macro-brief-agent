@@ -143,6 +143,10 @@ Known limits, stated up front: free endpoints break (we saw SSL/404/host-rotatio
 
 Issues and PRs welcome — especially: new free data sources with fallbacks, more unit tests on scoring, and post-mortems where the framework failed. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Contributors
+
+- **[@bhumika-231206](https://github.com/bhumika-231206)** — event probability scoring: Brier score + five reliability bins ([#5](https://github.com/waaaaaaaowww/macro-brief-agent/pull/5)). First external contribution.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Use it, fork it, rename it — a link back is appreciated.
